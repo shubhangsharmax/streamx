@@ -1,0 +1,197 @@
+# =====================================================================
+# StreamX — repository ignore rules
+#
+# Goal: keep the source code, templates and documentation in Git while
+# guaranteeing that credentials, local databases, generated media and
+# build artefacts never leave the machine.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# Environment files and secrets
+# Every real .env is ignored; the *.example templates are kept.
+# ---------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!*.env.example
+!**/.env.example
+!**/*.env.example
+server/.env
+server/.env.*
+!server/.env.example
+client/.env
+client/.env.*
+!client/.env.example
+
+# ---------------------------------------------------------------------
+# Dependencies
+# ---------------------------------------------------------------------
+node_modules/
+**/node_modules/
+.pnpm-store/
+.yarn/cache/
+.yarn/install-state.gz
+
+# ---------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------
+dist/
+**/dist/
+build/
+**/build/
+out/
+.vite/
+**/.vite/
+*.tsbuildinfo
+
+# ---------------------------------------------------------------------
+# Test and coverage output
+# ---------------------------------------------------------------------
+coverage/
+**/coverage/
+.nyc_output/
+.vitest/
+**/.vitest/
+
+# ---------------------------------------------------------------------
+# Generated / uploaded media and HLS renditions
+# The server writes originals, renditions, artwork and temporary uploads
+# to server/uploads at runtime — never commit those.
+# ---------------------------------------------------------------------
+# Directory contents are ignored (not the directory itself) so that a
+# .gitkeep placeholder can still be tracked.
+**/uploads/**
+storage/
+**/storage/
+media/
+**/media/
+videos/
+**/videos/
+hls/
+**/hls/
+temp/
+**/temp/
+tmp/
+**/tmp/
+
+# The keep-file must come last: in .gitignore the final matching rule wins.
+!server/uploads/.gitkeep
+
+# ---------------------------------------------------------------------
+# Logs and runtime output
+# ---------------------------------------------------------------------
+*.log
+logs/
+**/logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pids/
+*.pid
+*.seed
+
+# ---------------------------------------------------------------------
+# Databases, dumps and local database files
+# ---------------------------------------------------------------------
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+dump/
+dumps/
+*.dump
+*.bson
+*.archive
+mongodump/
+mongorestore/
+
+# ---------------------------------------------------------------------
+# Keys, certificates and cloud credentials
+# ---------------------------------------------------------------------
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+*.der
+*.asc
+*.gpg
+id_rsa*
+id_ed25519*
+*.ppk
+azure-profile.json
+serviceaccount*.json
+*.rsa
+
+# ---------------------------------------------------------------------
+# Local tooling and large binaries
+# The bundled FFmpeg build lives in tools/ and is several hundred MB —
+# it is re-downloadable, so it stays out of Git. Only the setup notes
+# are tracked.
+# ---------------------------------------------------------------------
+tools/*
+!tools/README.md
+*.exe
+*.dll
+*.so
+*.dylib
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.iso
+*.msi
+
+# ---------------------------------------------------------------------
+# OS files
+# ---------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Thumbs.db:encryptable
+desktop.ini
+
+# ---------------------------------------------------------------------
+# Editors and IDEs
+# ---------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+*.sublime-workspace
+*.sublime-project
+
+# ---------------------------------------------------------------------
+# Caches and local tooling state
+# ---------------------------------------------------------------------
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+.vite-inspect/
+.nyc/
+*.tsbuildinfo
+
+# ---------------------------------------------------------------------
+# Misc local files
+# ---------------------------------------------------------------------
+*.local
+*.bak
+*.orig
+*.rej
+.idea/
+.DS_Store
+npm-debug.log*
+Thumbs.db
