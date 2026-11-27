@@ -1,12 +1,13 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useMemo } from "react";
 import api from "../lib/api";
 import Hero from "../components/Hero";
 import VideoRow from "../components/VideoRow";
 import { CardGridSkeleton, ErrorState } from "../components/Loader";
 import { useAuth } from "../context/AuthContext";
-import { useToast } from "../context/ToastContext";
 import { useApi } from "../hooks/useApi";
+import useGenreRows from "../hooks/useGenreRows";
+import useWatchlistToggle from "../hooks/useWatchlistToggle";
 import { PlayIcon, StarIcon } from "../components/Icons";
 import { backdropFor, imageSrc } from "../lib/media";
 import { formatDuration, truncate } from "../lib/format";
@@ -14,15 +15,20 @@ import { formatDuration, truncate } from "../lib/format";
 const list = (url) => api.get(url).then((response) => response.data.data || []);
 
 export default function Home() {
-  const { user, isAuthenticated, toggleWatchlist } = useAuth();
-  const toast = useToast();
-  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
+  const toggleList = useWatchlistToggle();
 
   const featured = useApi(() => list("/videos/featured"), []);
   const trending = useApi(() => list("/videos/trending?limit=12"), []);
   const popular = useApi(() => list("/videos?sort=views&limit=12"), []);
+  const popularSeries = useApi(() => list("/videos?type=series&sort=views&limit=12"), []);
   const recent = useApi(() => list("/videos/recent?limit=12"), []);
   const topRated = useApi(() => list("/videos?sort=rating&limit=12"), []);
+  const recommended = useApi(
+    () => (isAuthenticated ? api.get("/videos/recommended?limit=12").then((r) => r) : Promise.resolve(null)),
+    [isAuthenticated]
+  );
+  const genreRows = useGenreRows(2, 12);
 
   const history = useApi(
     () => (isAuthenticated ? api.get("/history?limit=24").then((r) => r.data.data) : Promise.resolve([])),
@@ -40,20 +46,6 @@ export default function Home() {
   }, [history.data]);
 
   const heroVideo = featured.data?.[0] || trending.data?.[0] || null;
-
-  const handleToggleList = async () => {
-    if (!heroVideo) return;
-    if (!isAuthenticated) {
-      navigate("/login", { state: { from: `/title/${heroVideo.slug || heroVideo._id}` } });
-      return;
-    }
-    try {
-      const result = await toggleWatchlist(heroVideo._id);
-      toast.success(result.added ? "Added to My List" : "Removed from My List");
-    } catch (error) {
-      toast.error(error.message);
-    }
-  };
 
   const loadingMain = featured.loading && trending.loading;
   const mainError = featured.error && trending.error ? featured.error : "";
@@ -77,11 +69,28 @@ export default function Home() {
           video={heroVideo}
           loading={loadingMain}
           inList={(user?.watchlist || []).includes(heroVideo?._id)}
-          onToggleList={heroVideo ? handleToggleList : undefined}
+          onToggleList={heroVideo ? () => toggleList(heroVideo) : undefined}
         />
       )}
 
       <div className="container home__rows">
+        {isAuthenticated && (recommended.data?.data?.length > 0) && (
+          <VideoRow
+            title="Recommended for you"
+            subtitle={
+              recommended.data?.meta?.basis === "activity"
+                ? `Based on your recent viewing${recommended.data?.meta?.genres?.length ? ` · ${recommended.data.meta.genres.join(", ")}` : ""}`
+                : "Popular with StreamX members right now"
+            }
+            videos={recommended.data.data}
+            loading={recommended.loading}
+            viewAllTo="/movies"
+            progressById={progressById}
+            watchlist={user?.watchlist || []}
+            onToggleList={toggleList}
+          />
+        )}
+
         <VideoRow
           title="Trending Now"
           subtitle="What everyone is watching"
@@ -90,16 +99,29 @@ export default function Home() {
           viewAllTo="/movies?sort=trending"
           progressById={progressById}
           watchlist={user?.watchlist || []}
+          onToggleList={toggleList}
         />
 
         <VideoRow
           title="Popular Movies"
-          subtitle="Most viewed on StreamX"
+          subtitle="Most watched on StreamX"
           videos={popular.data || []}
           loading={popular.loading}
           viewAllTo="/movies?sort=views"
           progressById={progressById}
           watchlist={user?.watchlist || []}
+          onToggleList={toggleList}
+        />
+
+        <VideoRow
+          title="Popular Series"
+          subtitle="The shows people keep coming back to"
+          videos={popularSeries.data || []}
+          loading={popularSeries.loading}
+          viewAllTo="/series?sort=views"
+          progressById={progressById}
+          watchlist={user?.watchlist || []}
+          onToggleList={toggleList}
         />
 
         <VideoRow
@@ -110,16 +132,18 @@ export default function Home() {
           viewAllTo="/movies?sort=newest"
           progressById={progressById}
           watchlist={user?.watchlist || []}
+          onToggleList={toggleList}
         />
 
         <VideoRow
-          title={isAuthenticated ? `Recommended for ${user.name.split(" ")[0]}` : "Critically Acclaimed"}
-          subtitle="Hand-picked for your next watch"
+          title="Top Rated"
+          subtitle="The highest-rated titles in the catalogue"
           videos={topRated.data || []}
           loading={topRated.loading}
           viewAllTo="/movies?sort=rating"
           progressById={progressById}
           watchlist={user?.watchlist || []}
+          onToggleList={toggleList}
         />
 
         {isAuthenticated && (history.data || []).length > 0 && (
@@ -132,8 +156,22 @@ export default function Home() {
             progressById={progressById}
             viewAllTo="/history"
             watchlist={user?.watchlist || []}
+            onToggleList={toggleList}
           />
         )}
+
+        {genreRows.rows.map((row) => (
+          <VideoRow
+            key={row.genre}
+            title={row.genre}
+            subtitle={`${row.count} title${row.count === 1 ? "" : "s"} in this genre`}
+            videos={row.videos}
+            viewAllTo={`/movies?genre=${encodeURIComponent(row.genre)}`}
+            progressById={progressById}
+            watchlist={user?.watchlist || []}
+            onToggleList={toggleList}
+          />
+        ))}
 
         {!loadingMain && (trending.data || []).length === 0 && !mainError && (
           <div className="catalogue-banner">

@@ -1,0 +1,88 @@
+/* ============================================================
+   StreamX v2 — split from index.css (order preserved verbatim).
+   Do not reorder imports in index.css: cascade depends on it.
+   ============================================================ */
+
+/* ---------------- Home ---------------- */
+.home__rows {
+  position: relative;
+  z-index: 2;
+  margin-top: -70px;
+  display: flex;
+  flex-direction: column;
+  gap: 46px;
+  padding-bottom: 40px;
+}
+
+.video-row-section {
+  min-width: 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.section-head h2 {
+  font-size: clamp(19px, 1.8vw, 24px);
+  font-weight: 700;
+}
+
+.section-head__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.row-arrows {
+  display: flex;
+  gap: 6px;
+}
+
+.round-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--fill);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  transition: background 0.18s, color 0.18s;
+}
+
+.round-button:hover {
+  background: var(--fill-stronger);
+  color: var(--text);
+}
+
+.video-row {
+  display: flex;
+  gap: clamp(12px, 1.2vw, 18px);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 4px 2px 14px;
+  scrollbar-width: none;
+}
+
+.video-row::-webkit-scrollbar {
+  display: none;
+}
+
+.video-row__item {
+  flex: 0 0 clamp(158px, 16vw, 224px);
+  scroll-snap-align: start;
+}
+
+.video-row-skeleton {
+  display: flex;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.video-row-skeleton .skeleton-card {
+  flex: 0 0 clamp(158px, 16vw, 224px);
+}

@@ -5,11 +5,13 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { CardGridSkeleton, EmptyState, ErrorState } from "../components/Loader";
 import VideoCard from "../components/VideoCard";
+import useWatchlistToggle from "../hooks/useWatchlistToggle";
 import { useState } from "react";
 
 export default function MyList() {
   const { user, toggleWatchlist } = useAuth();
   const toast = useToast();
+  const toggleList = useWatchlistToggle();
   const [removing, setRemoving] = useState("");
 
   const { data, loading, error, refetch } = useApi(
@@ -62,7 +64,11 @@ export default function MyList() {
         <div className="video-grid video-grid--catalogue">
           {videos.map((video) => (
             <div key={video._id} className="list-item">
-              <VideoCard video={video} inList={(user?.watchlist || []).includes(video._id)} />
+              <VideoCard
+                video={video}
+                inList={(user?.watchlist || []).includes(video._id)}
+                onToggleList={toggleList}
+              />
               <button
                 type="button"
                 className="list-item__remove"

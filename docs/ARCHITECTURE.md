@@ -174,21 +174,38 @@ them in `QoeEvent` and the dashboard aggregates them into:
 
 ```
 client/src/
-├── App.jsx                 route table
+├── App.jsx                 route table (lazy-loaded routes)
 ├── layouts/                MainLayout (Navbar/Footer), AdminLayout
-├── components/             VideoCard, VideoRow, Hero, Navbar, Footer,
-│                           VideoPlayer, Loader/Error/Empty states, Icons
-├── context/                AuthContext, ToastContext
-├── hooks/                  useApi
+├── components/             Logo, VideoCard, VideoRow, Hero, Navbar, Footer,
+│                           VideoPlayer, ThemeToggle, Loader/Error/Empty states,
+│                           Icons
+├── context/                AuthContext, ToastContext, ThemeContext
+├── hooks/                  useApi, useGenreRows, useWatchlistToggle
 ├── lib/                    api (axios), format, media
 ├── pages/                  one folder per route group
+├── styles/                 tokens.css + 17 ordered stylesheet modules
 └── test/                   Vitest specs
 ```
 
 State handling is deliberately light: server state is fetched per page with
 `useApi`, session state lives in `AuthContext`, transient feedback in
-`ToastContext`. There is no global store — the data set is small and the
-routes are independent.
+`ToastContext`, and the colour theme in `ThemeContext`. There is no global
+store — the data set is small and the routes are independent.
+
+### Styling and theming
+
+`styles/tokens.css` defines every colour, type, radius and motion value. Two
+theme blocks (`[data-theme="night"]`, `[data-theme="day"]`) resolve the same
+token names, so components never branch on the theme themselves. `ThemeContext`
+writes `data-theme` on `<html>`, and an inline script in `index.html` applies
+the stored preference before first paint to avoid a flash.
+
+The hero, details band, auth art panel, experience banner, footer and player are
+deliberately dark in both themes. They re-declare the text and surface primitives
+(scoped in `tokens.css`) so their descendants keep readable on-media contrast.
+
+`index.css` is only an import list; **do not reorder it** — the modules are the
+v1 rulesheet split at section boundaries and the cascade depends on that order.
 
 ---
 

@@ -1,12 +1,14 @@
 import express from "express";
 import {
   forgotPassword,
+  listSessions,
   login,
   logout,
   me,
   refresh,
   register,
   resetPassword,
+  revokeOtherSessions,
   sendOtp,
   updateProfile,
   verifyOtp,
@@ -35,5 +37,7 @@ router.post("/forgot-password", otpLimiter, validate({ body: forgotPasswordSchem
 router.post("/reset-password", authLimiter, validate({ body: resetPasswordSchema }), resetPassword);
 router.get("/me", requireAuth, me);
 router.patch("/me", requireAuth, updateProfile);
+router.get("/sessions", requireAuth, listSessions);
+router.post("/sessions/revoke-others", requireAuth, revokeOtherSessions);
 
 export default router;

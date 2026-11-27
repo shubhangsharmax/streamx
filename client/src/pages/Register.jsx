@@ -1,10 +1,23 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { fieldErrors, getErrorMessage } from "../lib/api";
 import AuthLayout from "../components/AuthLayout";
 import { AlertIcon } from "../components/Icons";
 import { Spinner } from "../components/Loader";
+
+const STRENGTH_LABELS = ["Very weak", "Weak", "Fair", "Strong", "Very strong", "Excellent"];
+
+function scorePassword(password) {
+  if (!password) return 0;
+  let score = 0;
+  if (password.length >= 8) score += 1;
+  if (password.length >= 12) score += 1;
+  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 1;
+  if (/[0-9]/.test(password)) score += 1;
+  if (/[^A-Za-z0-9]/.test(password)) score += 1;
+  return score;
+}
 
 export default function Register() {
   const { register } = useAuth();
@@ -13,6 +26,8 @@ export default function Register() {
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const strength = useMemo(() => scorePassword(form.password), [form.password]);
 
   const validate = () => {
     const next = {};
@@ -128,6 +143,19 @@ export default function Register() {
             A letter and a number
           </li>
         </ul>
+
+        {form.password && (
+          <div className="password-strength" aria-live="polite">
+            <div className="password-strength__track">
+              <span
+                className="password-strength__fill"
+                data-level={strength}
+                style={{ width: `${(strength / 5) * 100}%` }}
+              />
+            </div>
+            <small>Password strength: {STRENGTH_LABELS[strength]}</small>
+          </div>
+        )}
 
         <button type="submit" className="button button--primary button--block" disabled={submitting}>
           {submitting ? <Spinner size={18} label="Creating account" /> : "Create account"}

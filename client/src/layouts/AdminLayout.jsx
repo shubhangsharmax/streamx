@@ -1,12 +1,15 @@
+import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import { ChartIcon, FilmIcon, GridIcon, ShieldIcon, UploadIcon } from "../components/Icons";
+import { PageLoader } from "../components/Loader";
+import { ChartIcon, FilmIcon, GridIcon, ShieldIcon, UploadIcon, UserIcon } from "../components/Icons";
 
 const NAV = [
   { to: "/admin", label: "Overview", icon: GridIcon, end: true },
   { to: "/admin/videos", label: "Videos", icon: FilmIcon },
   { to: "/admin/upload", label: "Upload", icon: UploadIcon },
   { to: "/admin/analytics", label: "QoE analytics", icon: ChartIcon },
+  { to: "/admin/users", label: "Accounts", icon: UserIcon },
 ];
 
 export default function AdminLayout() {
@@ -19,7 +22,7 @@ export default function AdminLayout() {
             <ShieldIcon width={18} height={18} />
             <div>
               <strong>Admin console</strong>
-              <span>StreamX v1.0</span>
+              <span>StreamX v2.0</span>
             </div>
           </div>
 
@@ -38,7 +41,9 @@ export default function AdminLayout() {
         </aside>
 
         <main className="admin-main">
-          <Outlet />
+          <Suspense fallback={<PageLoader label="Loading console…" />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

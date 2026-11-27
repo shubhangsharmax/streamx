@@ -1,0 +1,160 @@
+/* ============================================================
+   StreamX v2 — split from index.css (order preserved verbatim).
+   Do not reorder imports in index.css: cascade depends on it.
+   ============================================================ */
+
+/* ---------------- Video cards ---------------- */
+.video-card {
+  min-width: 0;
+}
+
+.video-card__poster {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--line);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s, border-color 0.3s;
+}
+
+/* The poster link covers the artwork only, so the play button can be a
+   sibling link instead of a nested <a> (invalid HTML). */
+.video-card__poster-link {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.video-card__poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease), filter 0.3s;
+}
+
+.video-card__placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 64px;
+  color: var(--muted-2);
+  background: linear-gradient(135deg, var(--placeholder-a), var(--placeholder-b));
+}
+
+.video-card__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.72) 0%, transparent 45%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.video-card__hover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.video-card__poster:hover {
+  transform: translateY(-3px) scale(1.012);
+  border-color: rgba(var(--accent-rgb), 0.5);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.video-card__poster:hover img {
+  transform: scale(1.05);
+  filter: brightness(0.72);
+}
+
+.video-card__poster:hover .video-card__shade,
+.video-card__poster:hover .video-card__hover {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.video-card__rank {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  font-family: var(--font-display);
+  font-size: 46px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 4px 18px #000;
+  -webkit-text-stroke: 1px rgba(0, 0, 0, 0.35);
+}
+
+.video-card__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.video-card__progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.video-card__info {
+  padding: 10px 2px 0;
+}
+
+.video-card__title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.video-card__title:hover {
+  color: var(--accent-text);
+}
+
+.video-card__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--muted-2);
+}
+
+.video-card__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--warning-text);
+}
+
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: clamp(18px, 2vw, 26px) clamp(14px, 1.5vw, 20px);
+}
+
+.video-grid--catalogue {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.video-grid--related {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}

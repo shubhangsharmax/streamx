@@ -1,8 +1,10 @@
 import { Video } from "../models/Video.js";
 import { WatchHistory } from "../models/WatchHistory.js";
+import { User } from "../models/User.js";
 import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { buildPagination, escapeRegex } from "../utils/pagination.js";
+import { maturityFilter } from "../utils/maturity.js";
 
 const PUBLIC_FIELDS = "-originalFilePath -processingError";
 
@@ -10,11 +12,21 @@ function isAdmin(req) {
   return req.user?.role === "admin";
 }
 
+/**
+ * The parental-control limit that applies to this request.
+ * Administrators always see the full catalogue.
+ */
+function activeLimit(req) {
+  if (isAdmin(req)) return "all";
+  return req.maturityLimit || "all";
+}
+
 function publicFilter(req, extra = {}) {
   const includeUnpublished =
     req.query.includeUnpublished === "true" && isAdmin(req);
   return {
     ...(includeUnpublished ? {} : { published: true }),
+    ...maturityFilter(activeLimit(req)),
     ...extra,
   };
 }
@@ -254,7 +266,10 @@ export const getVideoById = asyncHandler(async (req, res) => {
   const isObjectId = /^[a-fA-F0-9]{24}$/.test(id);
 
   const filter = isObjectId ? { _id: id } : { slug: id.toLowerCase() };
-  if (!isAdmin(req)) filter.published = true;
+  if (!isAdmin(req)) {
+    filter.published = true;
+    Object.assign(filter, maturityFilter(activeLimit(req)));
+  }
 
   const video = await Video.findOne(filter).select(PUBLIC_FIELDS).lean();
 
@@ -298,11 +313,130 @@ export const getRelatedVideos = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * Personalised recommendations.
+ *
+ * The signal comes from the account's own activity: recently watched titles
+ * (weighted by recency), the saved My List and the genres/tags involved. When
+ * there is no history yet the endpoint falls back to the popular catalogue so
+ * the row is never empty for a brand-new account.
+ */
+export const getRecommendedVideos = asyncHandler(async (req, res) => {
+  const limit = Math.min(24, Math.max(1, Number(req.query.limit) || 12));
+
+  let history = [];
+  let watchlist = [];
+
+  if (req.userId) {
+    const [entries, account] = await Promise.all([
+      WatchHistory.find({ userId: req.userId })
+        .sort({ lastWatchedAt: -1 })
+        .limit(60)
+        .populate({
+          path: "videoId",
+          select: "genre tags contentType rating title",
+        })
+        .lean(),
+      User.findById(req.userId).select("watchlist").lean(),
+    ]);
+    history = entries.filter((entry) => entry.videoId);
+    watchlist = (account?.watchlist || []).map(String);
+  }
+
+  const genreAffinity = new Map();
+  const tagAffinity = new Map();
+  const completedIds = new Set();
+
+  history.forEach((entry, index) => {
+    const video = entry.videoId;
+    if (entry.completed) completedIds.add(String(video._id));
+
+    // Recency weighting: the newest activity matters most.
+    const weight = Math.max(1, 5 - index * 0.25);
+    const genre = video.genre ? String(video.genre) : "";
+    if (genre) genreAffinity.set(genre, (genreAffinity.get(genre) || 0) + weight);
+    for (const tag of video.tags || []) {
+      const key = String(tag).toLowerCase();
+      tagAffinity.set(key, (tagAffinity.get(key) || 0) + weight * 0.5);
+    }
+  });
+
+  for (const videoId of watchlist) {
+    const video = await Video.findById(videoId).select("genre tags").lean();
+    if (!video) continue;
+    const genre = video.genre ? String(video.genre) : "";
+    if (genre) genreAffinity.set(genre, (genreAffinity.get(genre) || 0) + 3);
+    for (const tag of video.tags || []) {
+      const key = String(tag).toLowerCase();
+      tagAffinity.set(key, (tagAffinity.get(key) || 0) + 1.5);
+    }
+  }
+
+  const hasSignal = genreAffinity.size > 0;
+  const candidates = await Video.find(publicFilter(req))
+    .select(PUBLIC_FIELDS)
+    .sort({ trendingScore: -1, views: -1 })
+    .limit(200)
+    .lean();
+
+  const excluded = new Set([...completedIds, ...watchlist]);
+
+  const scored = candidates
+    .filter((video) => !excluded.has(String(video._id)))
+    .map((video) => {
+      let score = 0;
+      const reasons = [];
+
+      const genre = video.genre ? String(video.genre) : "";
+      const genreScore = genreAffinity.get(genre) || 0;
+      if (genreScore > 0) {
+        score += genreScore * 4;
+        reasons.push(genre);
+      }
+
+      let tagScore = 0;
+      for (const tag of video.tags || []) {
+        tagScore += tagAffinity.get(String(tag).toLowerCase()) || 0;
+      }
+      if (tagScore > 0) score += tagScore * 0.8;
+
+      if (video.rating) score += video.rating / 5;
+      score += (video.trendingScore || 0) / 100;
+      score += Math.min(1, (video.views || 0) / 10000);
+
+      const ageInDays = video.createdAt ? (Date.now() - new Date(video.createdAt).getTime()) / 86_400_000 : 999;
+      if (ageInDays < 30) score += 0.75;
+
+      return { video, score, reasons };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  const top = scored.slice(0, limit);
+  const genres = [...genreAffinity.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([genre]) => genre);
+
+  res.status(200).json({
+    success: true,
+    message: hasSignal
+      ? "Recommendations fetched successfully"
+      : "Popular titles fetched successfully",
+    count: top.length,
+    data: top.map((entry) => entry.video),
+    meta: {
+      basis: hasSignal ? "activity" : "popular",
+      genres,
+    },
+  });
+});
+
 export default {
   getVideos,
   getFeaturedVideos,
   getTrendingVideos,
   getRecentlyAdded,
+  getRecommendedVideos,
   searchVideos,
   getVideosByGenre,
   getGenres,

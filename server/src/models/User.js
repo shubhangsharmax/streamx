@@ -1,4 +1,44 @@
 import mongoose from "mongoose";
+import { MATURITY_LIMITS } from "../utils/maturity.js";
+
+export const MAX_PROFILES = 5;
+
+const profileSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, "Profile name is required"],
+      trim: true,
+      minlength: [1, "Profile name is required"],
+      maxlength: [40, "Profile name is too long"],
+    },
+    // A colour keeps the avatar original and avoids storing third-party images.
+    avatarColor: {
+      type: String,
+      default: "#22d3ee",
+      match: [/^#[0-9a-fA-F]{6}$/, "Avatar colour must be a hex value"],
+    },
+    avatarUrl: { type: String, default: "" },
+    isKids: { type: Boolean, default: false },
+    maturityLimit: {
+      type: String,
+      enum: MATURITY_LIMITS,
+      default: "all",
+    },
+    // The PIN hash is never selected by default; `hasPin` carries the flag.
+    pinHash: { type: String, default: "", select: false },
+    hasPin: { type: Boolean, default: false },
+    language: { type: String, default: "en", maxlength: 12 },
+    autoplayNext: { type: Boolean, default: true },
+    preferredQuality: {
+      type: String,
+      enum: ["auto", "360p", "480p", "720p"],
+      default: "auto",
+    },
+    createdAt: { type: Date, default: Date.now },
+  },
+  { _id: true }
+);
 
 const refreshTokenSchema = new mongoose.Schema(
   {
@@ -53,6 +93,14 @@ const userSchema = new mongoose.Schema(
         ref: "Video",
       },
     ],
+    profiles: {
+      type: [profileSchema],
+      default: [],
+      validate: {
+        validator: (value) => value.length <= MAX_PROFILES,
+        message: `A maximum of ${MAX_PROFILES} profiles is allowed`,
+      },
+    },
     refreshTokens: {
       type: [refreshTokenSchema],
       select: false,
@@ -68,6 +116,13 @@ const userSchema = new mongoose.Schema(
         delete ret.passwordHash;
         delete ret.refreshTokens;
         delete ret.__v;
+        if (Array.isArray(ret.profiles)) {
+          ret.profiles = ret.profiles.map((profile) => {
+            const copy = typeof profile.toObject === "function" ? profile.toObject() : { ...profile };
+            delete copy.pinHash;
+            return copy;
+          });
+        }
         return ret;
       },
     },

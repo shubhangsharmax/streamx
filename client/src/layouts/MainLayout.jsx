@@ -1,7 +1,9 @@
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import PwaTools from "../components/PwaTools";
+import { PageLoader } from "../components/Loader";
 
 export default function MainLayout() {
   const location = useLocation();
@@ -14,9 +16,12 @@ export default function MainLayout() {
     <div className="app-shell">
       <Navbar />
       <main className="app-main" id="main-content">
-        <Outlet />
+        <Suspense fallback={<PageLoader label="Loading…" />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
+      <PwaTools />
     </div>
   );
 }

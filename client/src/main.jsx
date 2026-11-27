@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
+import "./styles/tokens.css";
 import "./index.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
@@ -8,3 +9,13 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <App />
   </React.StrictMode>
 );
+
+// The service worker is only registered for production builds; during
+// development it would serve stale modules.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      // A failed registration must never break the app.
+    });
+  });
+}

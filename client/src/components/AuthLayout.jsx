@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import Logo from "./Logo";
 import { FilmIcon, ShieldIcon, StarIcon } from "./Icons";
 
 export default function AuthLayout({ title, subtitle, children, footer, eyebrow = "WELCOME TO STREAMX" }) {
@@ -6,10 +6,7 @@ export default function AuthLayout({ title, subtitle, children, footer, eyebrow 
     <div className="auth-page">
       <div className="auth-page__art" aria-hidden="true">
         <div className="auth-page__art-glow" />
-        <Link to="/" className="brand brand--auth">
-          <span>STREAM</span>
-          <span className="brand__x">X</span>
-        </Link>
+        <Logo size={34} className="brand--auth" />
 
         <div className="auth-page__pitch">
           <p className="eyebrow">ADAPTIVE STREAMING · HLS</p>
@@ -40,10 +37,7 @@ export default function AuthLayout({ title, subtitle, children, footer, eyebrow 
       <div className="auth-page__panel">
         <div className="auth-card">
           <div className="auth-card__mobile-brand">
-            <Link to="/" className="brand">
-              <span>STREAM</span>
-              <span className="brand__x">X</span>
-            </Link>
+            <Logo size={28} />
           </div>
           <p className="eyebrow">{eyebrow}</p>
           <h1>{title}</h1>

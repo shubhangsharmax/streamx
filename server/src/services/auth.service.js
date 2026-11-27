@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
 import { User } from "../models/User.js";
+import { publicProfiles } from "./profile.service.js";
 import {
   hashToken,
   refreshCookieOptions,
@@ -88,6 +89,7 @@ export function publicUser(user) {
     isEmailVerified: user.isEmailVerified,
     profileImage: user.profileImage || "",
     watchlist: (user.watchlist || []).map(String),
+    profiles: publicProfiles(user),
     createdAt: user.createdAt,
   };
 }

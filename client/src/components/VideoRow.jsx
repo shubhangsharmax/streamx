@@ -4,7 +4,16 @@ import { ChevronLeft, ChevronRight } from "./Icons";
 import VideoCard from "./VideoCard";
 import { RowSkeleton } from "./Loader";
 
-function VideoRow({ title, subtitle, videos = [], loading = false, viewAllTo, progressById = {}, watchlist = [] }) {
+function VideoRow({
+  title,
+  subtitle,
+  videos = [],
+  loading = false,
+  viewAllTo,
+  progressById = {},
+  watchlist = [],
+  onToggleList,
+}) {
   const scroller = useRef(null);
   const [offset, setOffset] = useState(0);
 
@@ -58,6 +67,7 @@ function VideoRow({ title, subtitle, videos = [], loading = false, viewAllTo, pr
                 index={index}
                 progress={progressById[video._id] || 0}
                 inList={watchlist.includes(video._id)}
+                onToggleList={onToggleList}
               />
             </div>
           ))}

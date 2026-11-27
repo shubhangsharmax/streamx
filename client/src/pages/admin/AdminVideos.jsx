@@ -297,6 +297,7 @@ export default function AdminVideos() {
               <tr>
                 <th>Title</th>
                 <th>Status</th>
+                <th>Audience</th>
                 <th>Quality</th>
                 <th>Views</th>
                 <th>Visibility</th>
@@ -337,6 +338,11 @@ export default function AdminVideos() {
                         {video.processingError.slice(0, 60)}…
                       </small>
                     )}
+                  </td>
+                  <td>
+                    <span className={`maturity maturity--${(video.maturityRating || "NR").toLowerCase()}`}>
+                      {video.maturityRating || "NR"}
+                    </span>
                   </td>
                   <td>
                     {video.availableQualities?.length > 0

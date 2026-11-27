@@ -107,6 +107,31 @@ export const UserIcon = make(
     <path d="M4 21a8 8 0 0 1 16 0" />
   </>
 );
+export const UsersIcon = make(
+  <>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+    <path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.4A6.5 6.5 0 0 1 21.5 20" />
+  </>
+);
+export const PinIcon = make(
+  <>
+    <rect x="5" y="10" width="14" height="10" rx="2" />
+    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+  </>
+);
+export const PictureInPictureIcon = make(
+  <>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <rect x="12" y="12" width="7" height="5" rx="1" />
+  </>
+);
+export const KeyboardIcon = make(
+  <>
+    <rect x="2.5" y="6" width="19" height="12" rx="2" />
+    <path d="M7 10h.01M11 10h.01M15 10h.01M17 10h.01M7 14h10" />
+  </>
+);
 export const MenuIcon = make(<path d="M4 7h16M4 12h16M4 17h16" />);
 export const CloseIcon = make(<path d="m6 6 12 12M18 6 6 18" />);
 export const DownloadIcon = make(
@@ -167,6 +192,19 @@ export const RefreshIcon = make(
   <>
     <path d="M21 12a9 9 0 1 1-2.6-6.4" />
     <path d="M21 3v6h-6" />
+  </>
+);
+export const SunIcon = make(
+  <>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </>
+);
+export const MoonIcon = make(<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />);
+export const SystemThemeIcon = make(
+  <>
+    <rect x="2" y="4" width="20" height="13" rx="2" />
+    <path d="M8 21h8M12 17v4" />
   </>
 );
 export const HeartIcon = make(

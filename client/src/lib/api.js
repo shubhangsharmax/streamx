@@ -4,6 +4,7 @@ const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "") || "/ap
 
 let accessToken = null;
 let onAuthLost = () => {};
+let activeProfileId = "";
 
 export function setAccessToken(token) {
   accessToken = token || null;
@@ -11,6 +12,18 @@ export function setAccessToken(token) {
 
 export function getAccessToken() {
   return accessToken;
+}
+
+/**
+ * The active viewer profile. The API uses it to apply parental controls, so it
+ * travels with every request as `x-streamx-profile`.
+ */
+export function setActiveProfileId(profileId) {
+  activeProfileId = profileId || "";
+}
+
+export function getActiveProfileId() {
+  return activeProfileId;
 }
 
 export function setAuthLostHandler(handler) {
@@ -30,6 +43,9 @@ const bare = axios.create({ baseURL: API_BASE, withCredentials: true, timeout: 3
 api.interceptors.request.use((config) => {
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
+  }
+  if (activeProfileId) {
+    config.headers["x-streamx-profile"] = activeProfileId;
   }
   return config;
 });

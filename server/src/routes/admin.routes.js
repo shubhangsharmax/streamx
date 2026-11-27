@@ -4,9 +4,11 @@ import {
   deleteVideo,
   getDashboard,
   getVideoAdmin,
+  listUsers,
   listVideos,
   publishVideo,
   retranscodeVideo,
+  updateUser,
   updateVideo,
   uploadDiagnostics,
 } from "../controllers/admin.controller.js";
@@ -29,5 +31,8 @@ router.put("/videos/:id", updateVideo);
 router.delete("/videos/:id", deleteVideo);
 router.post("/videos/:id/publish", publishVideo);
 router.post("/videos/:id/retranscode", retranscodeVideo);
+
+router.get("/users", listUsers);
+router.patch("/users/:id", updateUser);
 
 export default router;

@@ -1,0 +1,298 @@
+/* ============================================================
+   StreamX v2 — split from index.css (order preserved verbatim).
+   Do not reorder imports in index.css: cascade depends on it.
+   ============================================================ */
+
+/* ---------------- Navbar ---------------- */
+.navbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 80;
+  transition: background 0.3s, border-color 0.3s, backdrop-filter 0.3s;
+  border-bottom: 1px solid transparent;
+  background: linear-gradient(180deg, rgba(5, 5, 7, 0.92) 0%, rgba(5, 5, 7, 0.55) 60%, transparent 100%);
+}
+
+.navbar--scrolled {
+  background: var(--nav-solid);
+  backdrop-filter: blur(18px);
+  border-bottom-color: var(--line);
+}
+
+.navbar__inner {
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 clamp(16px, 4vw, 56px);
+  max-width: var(--container);
+  margin: 0 auto;
+}
+
+.navbar__left,
+.navbar__right {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.navbar__links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.navbar__links a {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+  position: relative;
+  padding: 6px 0;
+  transition: color 0.18s;
+}
+
+.navbar__links a:hover,
+.navbar__links a.active {
+  color: var(--text);
+}
+
+.navbar__links a.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.navbar__menu-button {
+  display: none;
+}
+
+.navbar__auth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.navbar__avatar-skeleton {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--bg-elev-2);
+  animation: pulse 1.4s infinite;
+}
+
+.nav-search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+  transition: background 0.25s, border-color 0.25s, width 0.25s;
+}
+
+.nav-search--open {
+  background: rgba(var(--scrim-rgb), 0.65);
+  border-color: var(--line-strong);
+}
+
+.nav-search input {
+  width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  opacity: 0;
+  transition: width 0.28s var(--ease), opacity 0.2s;
+  font-size: 13.5px;
+}
+
+.nav-search--open input {
+  width: min(230px, 30vw);
+  opacity: 1;
+  padding: 6px 4px;
+}
+
+.nav-search__submit {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  width: 26px;
+  height: 26px;
+}
+
+.profile {
+  position: relative;
+}
+
+.profile__button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  color: var(--accent-ink);
+  font-weight: 700;
+  font-size: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar--xl {
+  width: 92px;
+  height: 92px;
+  border-radius: 20px;
+  font-size: 34px;
+}
+
+.avatar--sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.profile__chevron {
+  transform: rotate(90deg);
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+
+.profile__button[aria-expanded="true"] .profile__chevron {
+  transform: rotate(-90deg);
+}
+
+.profile__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 14px);
+  width: 250px;
+  background: var(--menu-solid);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  animation: dropIn 0.18s var(--ease);
+  backdrop-filter: blur(18px);
+}
+
+.profile__identity {
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profile__identity strong {
+  font-size: 14px;
+}
+
+.profile__identity span {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile__menu a,
+.profile__menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  text-align: left;
+  transition: background 0.15s, color 0.15s;
+}
+
+.profile__menu a:hover,
+.profile__menu button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.mobile-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: var(--menu-solid);
+  backdrop-filter: blur(20px);
+  padding: 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  animation: fadeIn 0.2s;
+}
+
+.mobile-drawer__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.mobile-drawer__links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mobile-drawer__links a {
+  font-size: 20px;
+  font-weight: 600;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.mobile-drawer__links a.active {
+  color: var(--accent-text);
+}
+
+.mobile-drawer__logout {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+/* Day mode: the bar is a solid light surface at all times so nav text
+   stays readable over both the dark hero and the light page content. */
+[data-theme="day"] .navbar {
+  background: var(--nav-solid);
+  backdrop-filter: blur(18px);
+}
+
+.nav-search--open input,
+.nav-search--open .nav-search__submit {
+  color: var(--text-on-media);
+}

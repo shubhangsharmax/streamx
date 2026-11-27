@@ -5,6 +5,7 @@ import VideoCard from "../components/VideoCard";
 import { CardGridSkeleton, EmptyState, ErrorState } from "../components/Loader";
 import { useAuth } from "../context/AuthContext";
 import { ChevronRight, SearchIcon } from "../components/Icons";
+import useWatchlistToggle from "../hooks/useWatchlistToggle";
 
 const SORT_OPTIONS = [
   { value: "newest", label: "Recently added" },
@@ -17,6 +18,7 @@ const SORT_OPTIONS = [
 
 export default function Browse({ type = "movie" }) {
   const { user } = useAuth();
+  const toggleList = useWatchlistToggle();
   const [searchParams, setSearchParams] = useSearchParams();
   const genre = searchParams.get("genre") || "All";
   const sort = searchParams.get("sort") || "newest";
@@ -146,7 +148,12 @@ export default function Browse({ type = "movie" }) {
         <>
           <div className="video-grid video-grid--catalogue">
             {videos.map((video) => (
-              <VideoCard key={video._id} video={video} inList={(user?.watchlist || []).includes(video._id)} />
+              <VideoCard
+                key={video._id}
+                video={video}
+                inList={(user?.watchlist || []).includes(video._id)}
+                onToggleList={toggleList}
+              />
             ))}
           </div>
 

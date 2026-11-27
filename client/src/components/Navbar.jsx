@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useProfiles } from "../context/ProfileContext";
+import ThemeToggle from "./ThemeToggle";
+import Logo from "./Logo";
+import ProfileAvatar from "./ProfileAvatar";
+import ProfileSwitcher from "./ProfileSwitcher";
 import {
   ChevronRight,
   CloseIcon,
@@ -8,22 +13,16 @@ import {
   MenuIcon,
   SearchIcon,
   ShieldIcon,
+  SunIcon,
   UserIcon,
   ClockIcon,
   HeartIcon,
+  UsersIcon,
 } from "./Icons";
-
-function Logo({ compact = false }) {
-  return (
-    <Link to="/" className={`brand ${compact ? "brand--compact" : ""}`} aria-label="StreamX home">
-      <span>STREAM</span>
-      <span className="brand__x">X</span>
-    </Link>
-  );
-}
 
 export default function Navbar() {
   const { user, isAdmin, logout, booting } = useAuth();
+  const { profiles, activeProfile } = useProfiles();
   const navigate = useNavigate();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
@@ -31,6 +30,7 @@ export default function Navbar() {
   const [term, setTerm] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
   const searchRef = useRef(null);
   const profileRef = useRef(null);
 
@@ -51,6 +51,23 @@ export default function Navbar() {
   useEffect(() => {
     if (searchOpen && searchRef.current) searchRef.current.focus();
   }, [searchOpen]);
+
+  // Lock page scrolling and allow Escape to dismiss the mobile drawer.
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     const onClick = (event) => {
@@ -78,7 +95,8 @@ export default function Navbar() {
   };
 
   return (
-    <header className={`navbar ${scrolled ? "navbar--scrolled" : ""}`}>
+    <>
+      <header className={`navbar ${scrolled ? "navbar--scrolled" : ""}`}>
       <div className="navbar__inner">
         <div className="navbar__left">
           <button
@@ -98,6 +116,8 @@ export default function Navbar() {
             </NavLink>
             <NavLink to="/movies">Movies</NavLink>
             <NavLink to="/series">Series</NavLink>
+            <NavLink to="/genres">Genres</NavLink>
+            <NavLink to="/search">Search</NavLink>
             {user && <NavLink to="/my-list">My List</NavLink>}
           </nav>
         </div>
@@ -131,6 +151,8 @@ export default function Navbar() {
             )}
           </form>
 
+          <ThemeToggle />
+
           {booting ? (
             <span className="navbar__avatar-skeleton" />
           ) : user ? (
@@ -141,10 +163,19 @@ export default function Navbar() {
                 onClick={() => setProfileOpen((value) => !value)}
                 aria-haspopup="menu"
                 aria-expanded={profileOpen}
+                title={activeProfile ? `Profile: ${activeProfile.name}` : "Account menu"}
               >
-                <span className="avatar">
-                  {user.profileImage ? <img src={user.profileImage} alt="" /> : (user.name || "S").slice(0, 1).toUpperCase()}
-                </span>
+                {activeProfile ? (
+                  <ProfileAvatar profile={activeProfile} size="sm" />
+                ) : (
+                  <span className="avatar">
+                    {user.profileImage ? (
+                      <img src={user.profileImage} alt="" />
+                    ) : (
+                      (user.name || "S").slice(0, 1).toUpperCase()
+                    )}
+                  </span>
+                )}
                 <ChevronRight width={14} height={14} className="profile__chevron" />
               </button>
 
@@ -154,8 +185,27 @@ export default function Navbar() {
                     <strong>{user.name}</strong>
                     <span>{user.email}</span>
                   </div>
+                  {profiles.length > 1 && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        setSwitcherOpen(true);
+                      }}
+                    >
+                      <UsersIcon width={17} height={17} /> Switch profile
+                      {activeProfile && <span className="profile__menu-hint">{activeProfile.name}</span>}
+                    </button>
+                  )}
+                  <Link to="/profiles" role="menuitem">
+                    <UsersIcon width={17} height={17} /> Manage profiles
+                  </Link>
                   <Link to="/profile" role="menuitem">
                     <UserIcon width={17} height={17} /> Profile
+                  </Link>
+                  <Link to="/profile#appearance" role="menuitem">
+                    <SunIcon width={17} height={17} /> Appearance
                   </Link>
                   <Link to="/my-list" role="menuitem">
                     <HeartIcon width={17} height={17} /> My List
@@ -186,21 +236,27 @@ export default function Navbar() {
           )}
         </div>
       </div>
+      </header>
 
       {mobileOpen && (
         <div className="mobile-drawer">
           <div className="mobile-drawer__head">
             <Logo />
-            <button type="button" className="icon-button" onClick={() => setMobileOpen(false)} aria-label="Close menu">
-              <CloseIcon />
-            </button>
+            <div className="mobile-drawer__actions">
+              <ThemeToggle />
+              <button type="button" className="icon-button" onClick={() => setMobileOpen(false)} aria-label="Close menu">
+                <CloseIcon />
+              </button>
+            </div>
           </div>
           <nav className="mobile-drawer__links" aria-label="Mobile">
             <NavLink to="/" end onClick={() => setMobileOpen(false)}>Home</NavLink>
             <NavLink to="/movies" onClick={() => setMobileOpen(false)}>Movies</NavLink>
             <NavLink to="/series" onClick={() => setMobileOpen(false)}>Series</NavLink>
+            <NavLink to="/genres" onClick={() => setMobileOpen(false)}>Genres</NavLink>
             <NavLink to="/search" onClick={() => setMobileOpen(false)}>Search</NavLink>
             {user && <NavLink to="/my-list" onClick={() => setMobileOpen(false)}>My List</NavLink>}
+            {user && <NavLink to="/profiles" onClick={() => setMobileOpen(false)}>Viewer profiles</NavLink>}
             {user && <NavLink to="/history" onClick={() => setMobileOpen(false)}>Watch history</NavLink>}
             {isAdmin && <NavLink to="/admin" onClick={() => setMobileOpen(false)}>Admin dashboard</NavLink>}
             {!user && <NavLink to="/login" onClick={() => setMobileOpen(false)}>Sign in</NavLink>}
@@ -212,6 +268,8 @@ export default function Navbar() {
           )}
         </div>
       )}
-    </header>
+
+      {switcherOpen && <ProfileSwitcher onClose={() => setSwitcherOpen(false)} />}
+    </>
   );
 }

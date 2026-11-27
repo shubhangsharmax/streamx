@@ -4,8 +4,10 @@ import {
   CheckIcon,
   ExitFullscreenIcon,
   FullscreenIcon,
+  KeyboardIcon,
   MuteIcon,
   PauseIcon,
+  PictureInPictureIcon,
   PlayIcon,
   SettingsIcon,
   SubtitlesIcon,
@@ -15,6 +17,21 @@ import {
 import { formatClock } from "../lib/format";
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+// StreamX ships a 360p / 480p / 720p ladder. The player refuses anything
+// above 720p so a mis-stored manifest can never be played back.
+const MAX_STREAM_HEIGHT = 720;
+
+const SHORTCUTS = [
+  ["Space / K", "Play or pause"],
+  ["← / →", "Skip 5 seconds"],
+  ["J / L", "Skip 10 seconds"],
+  ["↑ / ↓", "Volume up or down"],
+  ["M", "Mute"],
+  ["F", "Fullscreen"],
+  ["P", "Picture in picture"],
+  ["?", "This list"],
+];
 
 /**
  * Custom HLS player with adaptive quality, keyboard shortcuts, subtitles,
@@ -27,6 +44,7 @@ export default function VideoPlayer({
   title,
   subtitles = [],
   initialTime = 0,
+  preferredQuality = "auto",
   onProgress,
   onEvent,
 }) {
@@ -58,6 +76,8 @@ export default function VideoPlayer({
   const [controlsVisible, setControlsVisible] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [activeSubtitle, setActiveSubtitle] = useState("off");
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [pipActive, setPipActive] = useState(false);
   const [resumeNotice, setResumeNotice] = useState(initialTime > 5 ? initialTime : 0);
 
   const emit = useCallback(
@@ -147,14 +167,36 @@ export default function VideoPlayer({
 
         hls.on(Hls.Events.MANIFEST_PARSED, (_event, data) => {
           if (disposed) return;
-          setLevels(
-            (data.levels || []).map((level, index) => ({
-              index,
-              height: level.height,
-              bitrate: level.bitrate,
-              label: level.height ? `${level.height}p` : `${Math.round(level.bitrate / 1000)} kbps`,
-            }))
-          );
+
+          const all = (data.levels || []).map((level, index) => ({
+            index,
+            height: level.height,
+            bitrate: level.bitrate,
+            label: level.height ? `${level.height}p` : `${Math.round(level.bitrate / 1000)} kbps`,
+          }));
+
+          // Hard cap: only the 360p / 480p / 720p ladder is ever offered.
+          const allowed = all.filter((level) => !level.height || level.height <= MAX_STREAM_HEIGHT);
+          setLevels(allowed);
+
+          // Never let the adaptive algorithm climb above the cap.
+          const highest = allowed.reduce((best, level) => {
+            if (!best) return level;
+            return level.height > best.height ? level : best;
+          }, null);
+          if (highest && typeof hls.autoLevelCapping === "number") {
+            hls.autoLevelCapping = highest.index;
+          }
+
+          const preferred =
+            preferredQuality && preferredQuality !== "auto"
+              ? allowed.find((level) => level.label === preferredQuality)
+              : null;
+          if (preferred) {
+            hls.currentLevel = preferred.index;
+            setSelectedLevel(preferred.index);
+          }
+
           setReady(true);
           setWaiting(false);
           if (initialTime > 5) {
@@ -207,7 +249,7 @@ export default function VideoPlayer({
       video.load();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [src, reloadKey]);
+  }, [src, reloadKey, preferredQuality]);
 
   // Media element event wiring.
   useEffect(() => {
@@ -314,6 +356,19 @@ export default function VideoPlayer({
   }, []);
 
   useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !document.pictureInPictureEnabled) return undefined;
+    const onEnter = () => setPipActive(true);
+    const onLeave = () => setPipActive(false);
+    video.addEventListener("enterpictureinpicture", onEnter);
+    video.addEventListener("leavepictureinpicture", onLeave);
+    return () => {
+      video.removeEventListener("enterpictureinpicture", onEnter);
+      video.removeEventListener("leavepictureinpicture", onLeave);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!resumeNotice) return undefined;
     const timer = setTimeout(() => setResumeNotice(0), 7000);
     return () => clearTimeout(timer);
@@ -403,6 +458,20 @@ export default function VideoPlayer({
     }
   };
 
+  const togglePictureInPicture = async () => {
+    const video = videoRef.current;
+    if (!video || !document.pictureInPictureEnabled) return;
+    try {
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+      } else {
+        await video.requestPictureInPicture();
+      }
+    } catch {
+      // Picture-in-picture can be blocked; the player keeps working without it.
+    }
+  };
+
   const onKeyDown = (event) => {
     const tag = event.target?.tagName;
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
@@ -421,6 +490,14 @@ export default function VideoPlayer({
         event.preventDefault();
         skip(-5);
         break;
+      case "l":
+        event.preventDefault();
+        skip(10);
+        break;
+      case "j":
+        event.preventDefault();
+        skip(-10);
+        break;
       case "ArrowUp":
         event.preventDefault();
         changeVolume(volume + 0.1);
@@ -434,6 +511,13 @@ export default function VideoPlayer({
         break;
       case "m":
         toggleMute();
+        break;
+      case "p":
+        togglePictureInPicture();
+        break;
+      case "?":
+        event.preventDefault();
+        setShortcutsOpen((value) => !value);
         break;
       default:
         break;
@@ -634,7 +718,9 @@ export default function VideoPlayer({
                 </div>
 
                 <div className="player__settings-group">
-                  <h4>Quality {selectedLevel === -1 && activeLevelLabel ? `· ${activeLevelLabel}` : ""}</h4>
+                  <h4>
+                    Quality {selectedLevel === -1 && activeLevelLabel ? `· ${activeLevelLabel}` : ""} · max 720p
+                  </h4>
                   <div className="player__quality-list">
                     <button
                       type="button"
@@ -701,8 +787,47 @@ export default function VideoPlayer({
           <button type="button" className="player__btn" onClick={toggleFullscreen} aria-label="Toggle fullscreen">
             {fullscreen ? <ExitFullscreenIcon width={21} height={21} /> : <FullscreenIcon width={21} height={21} />}
           </button>
+
+          {typeof document !== "undefined" && document.pictureInPictureEnabled && (
+            <button
+              type="button"
+              className={`player__btn ${pipActive ? "is-active" : ""}`}
+              onClick={togglePictureInPicture}
+              aria-label="Picture in picture"
+              title="Picture in picture (P)"
+            >
+              <PictureInPictureIcon width={21} height={21} />
+            </button>
+          )}
+
+          <button
+            type="button"
+            className={`player__btn ${shortcutsOpen ? "is-active" : ""}`}
+            onClick={() => setShortcutsOpen((value) => !value)}
+            aria-label="Keyboard shortcuts"
+            title="Keyboard shortcuts (?)"
+          >
+            <KeyboardIcon width={21} height={21} />
+          </button>
         </div>
       </div>
+
+      {shortcutsOpen && (
+        <div className="player__shortcuts" role="dialog" aria-label="Keyboard shortcuts">
+          <h4>Keyboard shortcuts</h4>
+          <ul>
+            {SHORTCUTS.map(([keys, description]) => (
+              <li key={keys}>
+                <kbd>{keys}</kbd>
+                <span>{description}</span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="player__shortcuts-close" onClick={() => setShortcutsOpen(false)}>
+            Close
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -52,3 +52,10 @@ export const analyticsLimiter = rateLimit({
   limit: 120,
   handler: handler("Too many analytics events."),
 });
+
+export const pinLimiter = rateLimit({
+  ...shared,
+  windowMs: 10 * 60 * 1000,
+  limit: 10,
+  handler: handler("Too many PIN attempts. Please wait a few minutes and try again."),
+});

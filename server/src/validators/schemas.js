@@ -136,6 +136,45 @@ export const adminVideoUpdateSchema = z.object({
   tags: z.array(z.string().trim().max(40)).max(20).optional(),
 });
 
+const maturityLimitSchema = z.enum(["G", "PG", "PG-13", "TV-14", "R", "TV-MA", "NR", "all"]);
+
+const pinSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{4,12}$/, "The PIN must be 4 to 12 digits");
+
+export const profileCreateSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(40),
+  avatarColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  avatarUrl: z.string().trim().max(500).optional(),
+  isKids: z.boolean().optional(),
+  maturityLimit: maturityLimitSchema.optional(),
+  language: z.string().trim().min(2).max(12).optional(),
+  autoplayNext: z.boolean().optional(),
+  preferredQuality: z.enum(["auto", "360p", "480p", "720p"]).optional(),
+  pin: pinSchema.optional(),
+});
+
+export const profileUpdateSchema = z.object({
+  name: z.string().trim().min(1).max(40).optional(),
+  avatarColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  avatarUrl: z.string().trim().max(500).optional(),
+  isKids: z.boolean().optional(),
+  maturityLimit: maturityLimitSchema.optional(),
+  language: z.string().trim().min(2).max(12).optional(),
+  autoplayNext: z.boolean().optional(),
+  preferredQuality: z.enum(["auto", "360p", "480p", "720p"]).optional(),
+  // `pin: null` removes the PIN; a new PIN requires `currentPin` when one is set.
+  pin: z.union([pinSchema, z.null()]).optional(),
+  currentPin: z.string().trim().max(12).optional(),
+});
+
+export const profilePinSchema = z.object({
+  pin: pinSchema,
+});
+
+export const profileIdParamSchema = z.object({ profileId: objectId });
+
 export default {
   registerSchema,
   loginSchema,
@@ -149,4 +188,8 @@ export default {
   analyticsEventSchema,
   adminVideoCreateSchema,
   adminVideoUpdateSchema,
+  profileCreateSchema,
+  profileUpdateSchema,
+  profilePinSchema,
+  profileIdParamSchema,
 };

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Logo from "./Logo";
 
 // Evaluated once when the module loads so the render stays pure.
 const COPYRIGHT_YEAR = new Date().getFullYear();
@@ -8,10 +9,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer__inner">
         <div className="footer__brand">
-          <Link className="brand brand--footer" to="/">
-            <span>STREAM</span>
-            <span className="brand__x">X</span>
-          </Link>
+          <Logo size={34} className="brand--footer" />
           <p>Adaptive streaming, engineered for the way you watch.</p>
         </div>
 
@@ -25,6 +23,7 @@ export default function Footer() {
           <div>
             <h4>Account</h4>
             <Link to="/profile">Profile</Link>
+            <Link to="/profiles">Viewer profiles</Link>
             <Link to="/my-list">My List</Link>
             <Link to="/history">Watch history</Link>
           </div>
@@ -32,7 +31,7 @@ export default function Footer() {
             <h4>Platform</h4>
             <Link to="/admin">Admin</Link>
             <a href="/api/health" target="_blank" rel="noreferrer">API health</a>
-            <Link to="/changelog">v1.0 release</Link>
+            <Link to="/changelog">Changelog</Link>
           </div>
         </div>
       </div>

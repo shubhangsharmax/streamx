@@ -16,6 +16,7 @@ import historyRoutes from "./routes/history.routes.js";
 import streamRoutes from "./routes/stream.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import analyticsRoutes from "./routes/analytics.routes.js";
+import profileRoutes from "./routes/profile.routes.js";
 import { health } from "./controllers/health.controller.js";
 
 export function createApp() {
@@ -29,8 +30,16 @@ export function createApp() {
       contentSecurityPolicy: false,
       crossOriginResourcePolicy: false,
       crossOriginEmbedderPolicy: false,
+      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+      hsts: env.isProduction ? { maxAge: 31536000, includeSubDomains: true } : false,
     })
   );
+
+  // The player and the admin console do not need any device capability.
+  app.use((req, res, next) => {
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()");
+    next();
+  });
 
   app.use(
     cors({
@@ -46,7 +55,7 @@ export function createApp() {
       },
       credentials: true,
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "Authorization"],
+      allowedHeaders: ["Content-Type", "Authorization", "x-streamx-profile"],
       exposedHeaders: ["Content-Length", "Content-Range", "Accept-Ranges"],
       maxAge: 86400,
     })
@@ -80,11 +89,12 @@ export function createApp() {
     res.status(200).json({
       success: true,
       message: "Welcome to the StreamX API",
-      version: "1.0.0",
+      version: "2.0.0",
       documentation: "/api",
       endpoints: {
         health: "/api/health",
         auth: "/api/auth",
+        profiles: "/api/profiles",
         videos: "/api/videos",
         stream: "/api/stream/:videoId",
         watchlist: "/api/watchlist",
@@ -98,7 +108,7 @@ export function createApp() {
   app.get("/api", (_req, res) => {
     res.status(200).json({
       success: true,
-      message: "StreamX API v1.0",
+      message: "StreamX API v2.0",
       data: {
         auth: [
           "POST /api/auth/register",
@@ -110,11 +120,21 @@ export function createApp() {
           "POST /api/auth/forgot-password",
           "POST /api/auth/reset-password",
           "GET /api/auth/me",
+          "GET /api/auth/sessions",
+          "POST /api/auth/sessions/revoke-others",
+        ],
+        profiles: [
+          "GET /api/profiles",
+          "POST /api/profiles",
+          "PATCH /api/profiles/:profileId",
+          "DELETE /api/profiles/:profileId",
+          "POST /api/profiles/:profileId/pin",
         ],
         videos: [
           "GET /api/videos",
           "GET /api/videos/featured",
           "GET /api/videos/trending",
+          "GET /api/videos/recommended",
           "GET /api/videos/search?q=",
           "GET /api/videos/genre/:genre",
           "GET /api/videos/:id",
@@ -134,6 +154,7 @@ export function createApp() {
   app.get("/api/health", health);
 
   app.use("/api/auth", authRoutes);
+  app.use("/api/profiles", profileRoutes);
   app.use("/api/videos", videoRoutes);
   app.use("/api/watchlist", watchlistRoutes);
   app.use("/api/history", historyRoutes);

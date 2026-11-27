@@ -4,6 +4,7 @@ import {
   getFeaturedVideos,
   getTrendingVideos,
   getRecentlyAdded,
+  getRecommendedVideos,
   searchVideos,
   getVideosByGenre,
   getGenres,
@@ -24,6 +25,7 @@ router.get("/genres", getGenres);
 router.get("/featured", getFeaturedVideos);
 router.get("/trending", getTrendingVideos);
 router.get("/recent", getRecentlyAdded);
+router.get("/recommended", getRecommendedVideos);
 router.get("/search", searchVideos);
 router.get("/genre/:genre", getVideosByGenre);
 router.get("/:id/related", getRelatedVideos);

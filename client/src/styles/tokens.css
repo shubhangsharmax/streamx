@@ -1,0 +1,239 @@
+/* ============================================================
+   STREAMX v2 — DESIGN TOKENS
+   Single source of truth for colour, typography, spacing,
+   radius, motion and elevation.
+
+   Two complete themes:
+     · Night  (default first-visit experience)
+     · Day    (soft off-white, white cards, deep navy type)
+
+   Applied via <html data-theme="day|night">, set before first
+   paint by the inline bootstrap in index.html.
+
+   Media-overlay tokens (--scrim-rgb, --text-on-media,
+   --player-*) are constant in both themes because they always
+   sit on top of imagery or video, never on a page surface.
+   ============================================================ */
+
+:root {
+  /* ---------- Typography ---------- */
+  --font-display: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+
+  /* ---------- Spacing scale ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* ---------- Radius ---------- */
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* ---------- Layout ---------- */
+  --nav-height: 68px;
+  --container: 1440px;
+
+  /* ---------- Motion ---------- */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur: 220ms;
+  --dur-slow: 420ms;
+
+  /* ---------- Semantic (identical in both themes) ---------- */
+  --success: #3ddc97;
+  --warning: #ffb454;
+  --danger: #ff5c7a;
+  --danger-deep: #d93a58;
+  --danger-rgb: 255, 92, 122;
+
+  /* Status fills (translucent) — same hue in both themes */
+  --success-rgb: 47, 191, 113;
+  --warning-rgb: 230, 162, 60;
+  --info-rgb: 64, 131, 255;
+
+  /* ---------- Always-dark media layer ---------- */
+  --text-on-media: #ffffff;
+  --text-on-media-muted: #aeb9d6;
+  --text-on-media-soft: #cfcfd8;
+  --scrim-rgb: 7, 11, 24;
+  --player-bg: #000000;
+  --player-text: #ffffff;
+}
+
+/* ============================================================
+   NIGHT MODE — default first-visit experience
+   Midnight navy · charcoal surfaces · soft white · electric cyan
+   ============================================================ */
+:root,
+:root[data-theme="night"] {
+  color-scheme: dark;
+
+  --bg: #070b18;
+  --bg-soft: #0a1024;
+  --bg-elev: #0f1630;
+  --bg-elev-2: #141d3d;
+  --surface: #131c3a;
+  --panel: #111a36;
+
+  --text: #eef3ff;
+  --muted: #97a3c4;
+  --muted-2: #7c88b2;
+
+  --line: rgba(148, 178, 255, 0.12);
+  --line-strong: rgba(148, 178, 255, 0.22);
+
+  --fill: rgba(255, 255, 255, 0.04);
+  --fill-strong: rgba(255, 255, 255, 0.07);
+  --fill-stronger: rgba(255, 255, 255, 0.13);
+  --hover: rgba(255, 255, 255, 0.06);
+  --track: rgba(255, 255, 255, 0.18);
+
+  --accent: #00e5ff;
+  --accent-bright: #5cf2ff;
+  --accent-deep: #0097ad;
+  --accent-ink: #04121b;
+  --accent-text: #8ff3ff;
+  --accent-rgb: 0, 229, 255;
+  --accent-2: #7c5cff;
+  --accent-2-rgb: 124, 92, 255;
+
+  --shadow-rgb: 0, 0, 0;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.35);
+
+  --skeleton-a: #15151b;
+  --skeleton-b: #1e1e26;
+  --placeholder-a: #17171f;
+  --placeholder-b: #0c0c10;
+  --banner-a: #111a36;
+  --banner-b: #0a1024;
+  --footer-bg: #05080f;
+  --art-a: #141a2e;
+  --art-b: #080c18;
+  --art-c: #0e0a22;
+  --field-focus-bg: #0f1630;
+
+  /* ---------- Chrome / sidebar surfaces (theme-dependent) ---------- */
+  --nav-solid: rgba(7, 7, 10, 0.94);
+  --menu-solid: rgba(16, 16, 21, 0.98);
+  --sidebar-bg: rgba(10, 10, 13, 0.75);
+
+  /* ---------- Status text (readable on translucent status fills) ---------- */
+  --success-text: #6be39f;
+  --warning-text: #f0bd72;
+  --danger-text: #ff8b92;
+  --info-text: #a9c8ff;
+}
+
+/* ============================================================
+   DAY MODE
+   Soft off-white · white cards · deep navy type · cyan accents
+   ============================================================ */
+:root[data-theme="day"] {
+  color-scheme: light;
+
+  --bg: #f4f6fc;
+  --bg-soft: #edf1fa;
+  --bg-elev: #ffffff;
+  --bg-elev-2: #ffffff;
+  --surface: #ffffff;
+  --panel: #ffffff;
+
+  --text: #0a1128;
+  --muted: #4e5a7a;
+  --muted-2: #5f6b8c;
+
+  --line: rgba(10, 17, 40, 0.1);
+  --line-strong: rgba(10, 17, 40, 0.2);
+
+  --fill: rgba(10, 17, 40, 0.04);
+  --fill-strong: rgba(10, 17, 40, 0.07);
+  --fill-stronger: rgba(10, 17, 40, 0.12);
+  --hover: rgba(10, 17, 40, 0.05);
+  --track: rgba(10, 17, 40, 0.12);
+
+  --accent: #00b8d9;
+  --accent-bright: #00d2f5;
+  --accent-deep: #007c96;
+  --accent-ink: #04121b;
+  --accent-text: #00647a;
+  --accent-rgb: 0, 184, 217;
+  --accent-2: #6a4fe8;
+  --accent-2-rgb: 106, 79, 232;
+
+  --shadow-rgb: 10, 17, 40;
+  --shadow: 0 18px 40px rgba(10, 17, 40, 0.1);
+  --shadow-soft: 0 8px 20px rgba(10, 17, 40, 0.07);
+
+  --skeleton-a: #e4eaf6;
+  --skeleton-b: #f0f3fb;
+  --placeholder-a: #e7ecf7;
+  --placeholder-b: #d8e0f0;
+
+  /* Deliberately cinematic: the feature banner, the auth art panel and
+     the footer stay deep navy in Day Mode so the brand keeps its
+     theatre-like feel while the page itself goes light. */
+  --banner-a: #0a1128;
+  --banner-b: #060a16;
+  --footer-bg: #0a1128;
+  --art-a: #0f1730;
+  --art-b: #070c1c;
+  --art-c: #121033;
+
+  --field-focus-bg: #ffffff;
+
+  /* ---------- Chrome / sidebar surfaces (theme-dependent) ---------- */
+  --nav-solid: rgba(244, 246, 252, 0.92);
+  --menu-solid: #ffffff;
+  --sidebar-bg: rgba(255, 255, 255, 0.85);
+
+  /* ---------- Status text (readable on translucent status fills) ---------- */
+  --success-text: #0d6f4a;
+  --warning-text: #8a5a12;
+  --danger-text: #b3263e;
+  --info-text: #1b4fa8;
+}
+
+/* ============================================================
+   CINEMATIC SCOPES
+   The hero, the details copy band, the auth art panel, the
+   experience banner, the footer and the watch/player theatre are
+   dark in BOTH themes — deliberately, so the brand keeps its
+   cinema feel while page surfaces go light in Day Mode.
+
+   Re-declaring the text and surface primitives on these roots
+   keeps every descendant rule readable without touching
+   component styles (custom properties resolve per element, so
+   this works regardless of where the rules live).
+   ============================================================ */
+.hero,
+.details__copy,
+.auth-page__art,
+.experience-banner,
+.footer,
+.watch-page,
+.player {
+  color: var(--text);
+
+  --text: var(--text-on-media);
+  --muted: var(--text-on-media-muted);
+  --muted-2: #8f9ab8;
+  --accent-text: var(--accent-bright);
+
+  --fill: rgba(255, 255, 255, 0.04);
+  --fill-strong: rgba(255, 255, 255, 0.07);
+  --fill-stronger: rgba(255, 255, 255, 0.13);
+  --hover: rgba(255, 255, 255, 0.06);
+  --track: rgba(255, 255, 255, 0.18);
+  --line: rgba(148, 178, 255, 0.12);
+  --line-strong: rgba(148, 178, 255, 0.22);
+}

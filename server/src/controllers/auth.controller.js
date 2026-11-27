@@ -13,6 +13,7 @@ import {
   revokeRefreshToken,
 } from "../services/auth.service.js";
 import { assertValidOtp, consumeOtp, requestOtp } from "../services/otp.service.js";
+import { ensureDefaultProfile } from "../services/profile.service.js";
 
 const RESET_TOKEN_TTL = "10m";
 
@@ -71,6 +72,7 @@ export const register = asyncHandler(async (req, res) => {
       passwordHash: await hashPassword(password),
       isEmailVerified: false,
     });
+    await ensureDefaultProfile(user);
   }
 
   let delivery;
@@ -222,7 +224,7 @@ export const login = asyncHandler(async (req, res) => {
     success: true,
     message: "Signed in successfully",
     data: {
-      user: publicUser(user),
+      user: publicUser(await ensureDefaultProfile(user)),
       accessToken: session.accessToken,
     },
   });
@@ -270,7 +272,7 @@ export const refresh = asyncHandler(async (req, res) => {
     success: true,
     message: "Session refreshed",
     data: {
-      user: publicUser(user),
+      user: publicUser(await ensureDefaultProfile(user)),
       accessToken: session.accessToken,
     },
   });
@@ -289,6 +291,8 @@ export const me = asyncHandler(async (req, res) => {
     select: "title slug thumbnailUrl posterUrl releaseYear genre duration rating contentType",
   });
 
+  await ensureDefaultProfile(user);
+
   res.status(200).json({
     success: true,
     message: "Profile retrieved",
@@ -296,6 +300,57 @@ export const me = asyncHandler(async (req, res) => {
       user: publicUser(user),
       watchlist: user.watchlist,
     },
+  });
+});
+
+/**
+ * Lists the active refresh sessions for the account so a user can spot (and
+ * revoke) devices they do not recognise.
+ */
+export const listSessions = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.userId).select("+refreshTokens");
+  if (!user) throw ApiError.notFound("Account not found", { code: "USER_NOT_FOUND" });
+
+  user.pruneRefreshTokens();
+  const currentHash = req.cookies?.[REFRESH_COOKIE] ? hashToken(req.cookies[REFRESH_COOKIE]) : "";
+
+  const sessions = (user.refreshTokens || []).map((entry) => ({
+    id: entry.hash.slice(0, 12),
+    createdAt: entry.createdAt,
+    expiresAt: entry.expiresAt,
+    userAgent: entry.userAgent || "Unknown device",
+    current: entry.hash === currentHash,
+  }));
+
+  res.status(200).json({
+    success: true,
+    message: "Sessions fetched successfully",
+    count: sessions.length,
+    data: sessions,
+  });
+});
+
+/**
+ * Signs out every other device, keeping the session that made the request.
+ */
+export const revokeOtherSessions = asyncHandler(async (req, res) => {
+  const token = req.cookies?.[REFRESH_COOKIE];
+  if (!token) {
+    throw ApiError.unauthorized("No refresh token", { code: "NO_REFRESH_TOKEN" });
+  }
+
+  const currentHash = hashToken(token);
+  const user = await User.findById(req.userId).select("+refreshTokens");
+  if (!user) throw ApiError.notFound("Account not found", { code: "USER_NOT_FOUND" });
+
+  const before = (user.refreshTokens || []).length;
+  user.refreshTokens = (user.refreshTokens || []).filter((entry) => entry.hash === currentHash);
+  await user.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Other sessions signed out",
+    data: { revoked: Math.max(0, before - user.refreshTokens.length) },
   });
 });
 

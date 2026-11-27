@@ -1,0 +1,300 @@
+/* ============================================================
+   StreamX v2 — split from index.css (order preserved verbatim).
+   Do not reorder imports in index.css: cascade depends on it.
+   ============================================================ */
+
+/* ---------------- Buttons ---------------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  transition: transform 0.18s var(--ease), background 0.18s, border-color 0.18s, color 0.18s;
+  white-space: nowrap;
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.button--primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  color: var(--accent-ink);
+  box-shadow: 0 10px 24px rgba(var(--accent-rgb), 0.3);
+}
+
+.button--primary:hover {
+  background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+}
+
+.button--ghost {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.button--ghost:hover {
+  background: var(--hover);
+  border-color: var(--line-strong);
+}
+
+.button--glass {
+  background: var(--fill-strong);
+  border-color: var(--line-strong);
+  color: var(--text);
+  backdrop-filter: blur(12px);
+}
+
+.button--glass:hover {
+  background: var(--fill-stronger);
+}
+
+.button--icon {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--fill-strong);
+  border-color: var(--line-strong);
+  backdrop-filter: blur(10px);
+}
+
+.button--icon.is-active,
+.button--glass.is-active {
+  background: rgba(var(--accent-rgb), 0.18);
+  border-color: rgba(var(--accent-rgb), 0.55);
+  color: var(--accent-text);
+}
+
+.button--lg {
+  padding: 14px 26px;
+  font-size: 15px;
+}
+
+.button--sm {
+  padding: 8px 15px;
+  font-size: 12.5px;
+}
+
+.button--block {
+  width: 100%;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.center-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+/* ---------- Theme switch ---------- */
+.theme-toggle {
+  border: 1px solid var(--line);
+  background: var(--fill);
+}
+
+.theme-toggle:hover {
+  background: var(--fill-stronger);
+  border-color: var(--line-strong);
+  color: var(--accent-text);
+}
+
+.mobile-drawer__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-button:hover {
+  background: var(--hover);
+}
+
+.icon-button--solid {
+  background: #fff;
+  color: #000;
+}
+
+.icon-button--solid:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.icon-button--ghost {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.icon-button--ghost.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.icon-button--danger:hover {
+  background: rgba(var(--danger-rgb), 0.14);
+  color: var(--danger-deep);
+}
+
+.text-link {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.18s;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.text-link:hover {
+  color: var(--accent-text);
+}
+
+.text-link--button {
+  color: var(--accent-text);
+}
+
+.text-link--button:disabled {
+  color: var(--muted-2);
+}
+
+/* ---------------- Brand ---------------- */
+.brand {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  flex-shrink: 0;
+  display: block;
+}
+
+.brand__word {
+  letter-spacing: 0.08em;
+}
+
+.brand__x {
+  color: var(--accent);
+  margin-left: 1px;
+}
+
+.brand--footer {
+  font-size: 24px;
+}
+
+.brand--auth {
+  font-size: 30px;
+  margin-bottom: 40px;
+}
+
+/* ---------------- Badges & meta ---------------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.badge--featured {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(var(--accent-rgb), 0.92);
+  color: var(--accent-ink);
+  backdrop-filter: blur(6px);
+}
+
+.badge--outline {
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  background: var(--fill);
+}
+
+.badge--success {
+  background: rgba(var(--success-rgb), 0.14);
+  border: 1px solid rgba(var(--success-rgb), 0.4);
+  color: var(--success-text);
+}
+
+.badge--warn {
+  background: rgba(var(--warning-rgb), 0.14);
+  border: 1px solid rgba(var(--warning-rgb), 0.4);
+  color: var(--warning-text);
+}
+
+.badge--info {
+  background: rgba(var(--info-rgb), 0.14);
+  border: 1px solid rgba(var(--info-rgb), 0.4);
+  color: var(--info-text);
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--fill);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.meta-pill--rating {
+  color: var(--warning-text);
+  border-color: rgba(var(--warning-rgb), 0.3);
+  background: rgba(var(--warning-rgb), 0.08);
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  font-size: 11.5px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 11px;
+  background: var(--fill);
+}

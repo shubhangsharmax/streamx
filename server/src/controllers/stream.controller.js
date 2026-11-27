@@ -4,6 +4,7 @@ import { WatchHistory } from "../models/WatchHistory.js";
 import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { env } from "../config/env.js";
+import { isRatingAllowed } from "../utils/maturity.js";
 import {
   fileExists,
   isAzureEnabled,
@@ -14,19 +15,32 @@ import {
 const PLAYABLE_STATUSES = new Set(["ready"]);
 const SAFE_SEGMENT = /^[A-Za-z0-9._-]+\.(m3u8|ts|m4s|vtt|jpg|jpeg|png)$/;
 
+// StreamX ships a 360p / 480p / 720p ladder only. The cap is enforced here so
+// a mis-stored catalogue entry can never expose a higher rendition.
+const MAX_STREAM_HEIGHT = 720;
+
 function canAccess(video, req) {
   return video.published || req.user?.role === "admin";
 }
 
 async function loadPlayableVideo(id, req) {
   const video = await Video.findById(id).select(
-    "+originalFilePath title slug description duration hlsMasterPlaylist availableQualities subtitles posterUrl backdropUrl thumbnailUrl downloadable storageProvider processingStatus published"
+    "+originalFilePath title slug description duration hlsMasterPlaylist availableQualities subtitles posterUrl backdropUrl thumbnailUrl downloadable storageProvider processingStatus published maturityRating"
   );
 
   if (!video) throw ApiError.notFound("Video not found", { code: "VIDEO_NOT_FOUND" });
   if (!canAccess(video, req)) {
     throw ApiError.notFound("Video not found", { code: "VIDEO_NOT_FOUND" });
   }
+
+  // Parental controls: a profile may not play a title above its limit.
+  if (req.user?.role !== "admin" && !isRatingAllowed(video.maturityRating, req.maturityLimit)) {
+    throw new ApiError(403, "This title is not available for the active profile", {
+      code: "MATURITY_RESTRICTED",
+      details: [{ field: "maturityRating", message: video.maturityRating || "NR" }],
+    });
+  }
+
   return video;
 }
 
@@ -46,12 +60,14 @@ function absoluteUrl(req, maybeRelative) {
 }
 
 function withAbsoluteQualities(req, video) {
-  return (video.availableQualities || []).map((quality) => ({
-    label: quality.label,
-    height: quality.height,
-    bandwidth: quality.bandwidth,
-    playlist: absoluteUrl(req, quality.playlist),
-  }));
+  return (video.availableQualities || [])
+    .filter((quality) => Number(quality.height) <= MAX_STREAM_HEIGHT)
+    .map((quality) => ({
+      label: quality.label,
+      height: quality.height,
+      bandwidth: quality.bandwidth,
+      playlist: absoluteUrl(req, quality.playlist),
+    }));
 }
 
 /**
@@ -93,6 +109,8 @@ export const getStreamInfo = asyncHandler(async (req, res) => {
       poster: absoluteUrl(req, video.posterUrl),
       storageProvider: video.storageProvider,
       downloadable: Boolean(video.downloadable),
+      maxQuality: "720p",
+      maturityRating: video.maturityRating || "NR",
       resume,
     },
   });
@@ -132,7 +150,9 @@ export const getMediaFile = asyncHandler(async (req, res) => {
     throw ApiError.badRequest("Invalid media file");
   }
 
-  const knownQuality = (video.availableQualities || []).some((entry) => entry.label === quality);
+  const knownQuality = (video.availableQualities || []).some(
+    (entry) => entry.label === quality && Number(entry.height) <= MAX_STREAM_HEIGHT
+  );
   if (!knownQuality) {
     // Fall back to the master playlist for renderers that request it through
     // this route (some players append master.m3u8 as the "quality").

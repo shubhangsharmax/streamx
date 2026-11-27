@@ -1,0 +1,416 @@
+/* ============================================================
+   StreamX v2 — viewer profiles, parental controls
+   and the "who is watching?" switcher.
+   ============================================================ */
+
+/* ---------------- Profile avatar ---------------- */
+.profile-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: #04121b;
+  background:
+    radial-gradient(120% 120% at 30% 20%, rgba(255, 255, 255, 0.55), transparent 55%),
+    var(--profile-color, #22d3ee);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-avatar--sm {
+  width: 32px;
+  height: 32px;
+  font-size: 13px;
+}
+
+.profile-avatar--md {
+  width: 44px;
+  height: 44px;
+  font-size: 17px;
+}
+
+.profile-avatar--lg {
+  width: 68px;
+  height: 68px;
+  font-size: 24px;
+}
+
+/* ---------------- Profile grid ---------------- */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 18px;
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
+}
+
+.profile-tile {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "avatar body"
+    "actions actions";
+  gap: 14px 16px;
+  align-items: center;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  transition: border-color 0.2s, transform 0.2s var(--ease), box-shadow 0.2s;
+}
+
+.profile-tile:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
+}
+
+.profile-tile.is-active {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background:
+    linear-gradient(180deg, rgba(var(--accent-rgb), 0.08), transparent 60%),
+    var(--panel);
+}
+
+.profile-tile > .profile-avatar {
+  grid-area: avatar;
+}
+
+.profile-tile__body {
+  grid-area: body;
+  min-width: 0;
+}
+
+.profile-tile__body h2 {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.profile-tile__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.profile-tile__badges .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.profile-tile__active {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  color: var(--accent-text);
+}
+
+.profile-tile__actions {
+  grid-area: actions;
+  display: flex;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.profile-tile--add {
+  display: block;
+  padding: 0;
+  background: none;
+  border-style: dashed;
+}
+
+.profile-tile--add:hover {
+  transform: none;
+}
+
+.profile-tile__add-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 150px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+
+.profile-tile__add-button:hover {
+  color: var(--accent-text);
+  background: rgba(var(--accent-rgb), 0.06);
+}
+
+/* ---------------- Profile editor ---------------- */
+.profile-editor {
+  margin-bottom: 28px;
+}
+
+.profile-editor__colors {
+  border: 0;
+  padding: 0;
+  margin: 0 0 4px;
+}
+
+.profile-editor__colors legend {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.color-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.color-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: var(--profile-color, #22d3ee);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.18s var(--ease), box-shadow 0.18s;
+}
+
+.color-dot:hover {
+  transform: scale(1.08);
+}
+
+.color-dot.is-active {
+  border-color: var(--text);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.4);
+}
+
+.field--checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.field--checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.field--checkbox span {
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ---------------- Switcher sheet ---------------- */
+.modal--profiles {
+  max-width: 460px;
+  width: 100%;
+}
+
+.modal__lead {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-bottom: 18px;
+}
+
+.switch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+}
+
+.switch-list__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--fill);
+  color: var(--text);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, transform 0.18s var(--ease);
+}
+
+.switch-list__item:hover {
+  border-color: var(--line-strong);
+  transform: translateX(2px);
+}
+
+.switch-list__item.is-active {
+  border-color: rgba(var(--accent-rgb), 0.5);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+
+.switch-list__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.switch-list__copy strong {
+  font-size: 14px;
+}
+
+.switch-list__copy small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.switch-list__pin {
+  color: var(--muted-2);
+  flex-shrink: 0;
+}
+
+.switch-list__check {
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+
+.switch-pin {
+  margin-bottom: 16px;
+}
+
+.profile__menu-hint {
+  margin-left: auto;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+
+.profiles-footnote {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.profiles-footnote a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------------- Account page: active profile + sessions ---------------- */
+.active-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--fill);
+  margin-bottom: 12px;
+}
+
+.active-profile strong {
+  display: block;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.active-profile span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.session-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--fill);
+}
+
+.session-list li.is-current {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: rgba(var(--accent-rgb), 0.08);
+}
+
+.session-list strong {
+  display: block;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.session-list span {
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.session-list small {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+/* ---------------- PWA helpers ---------------- */
+.pwa-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 240;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 380px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.pwa-toast strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.pwa-toast span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pwa-toast__actions {
+  display: flex;
+  gap: 8px;
+}

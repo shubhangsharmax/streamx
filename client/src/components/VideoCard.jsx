@@ -3,7 +3,14 @@ import { PlayIcon, PlusIcon, StarIcon, CheckIcon } from "./Icons";
 import { posterFor } from "../lib/media";
 import { formatDuration } from "../lib/format";
 
-function VideoCard({ video, index, progress = 0, inList = false, showRank = false }) {
+function VideoCard({
+  video,
+  index,
+  progress = 0,
+  inList = false,
+  showRank = false,
+  onToggleList,
+}) {
   if (!video) return null;
   const href = `/title/${video.slug || video._id}`;
 
@@ -34,15 +41,17 @@ function VideoCard({ video, index, progress = 0, inList = false, showRank = fals
           <Link to={`/watch/${video._id}`} className="icon-button icon-button--solid" aria-label={`Play ${video.title}`}>
             <PlayIcon width={18} height={18} />
           </Link>
-          {inList ? (
-            <span className="icon-button icon-button--ghost is-active" aria-label="In My List">
-              <CheckIcon width={16} height={16} />
-            </span>
-          ) : (
-            <span className="icon-button icon-button--ghost" aria-hidden="true">
-              <PlusIcon width={16} height={16} />
-            </span>
-          )}
+          {onToggleList ? (
+            <button
+              type="button"
+              className={`icon-button icon-button--ghost ${inList ? "is-active" : ""}`}
+              onClick={() => onToggleList(video)}
+              aria-label={inList ? `Remove ${video.title} from My List` : `Add ${video.title} to My List`}
+              title={inList ? "In My List" : "Add to My List"}
+            >
+              {inList ? <CheckIcon width={16} height={16} /> : <PlusIcon width={16} height={16} />}
+            </button>
+          ) : null}
         </div>
 
         {progress > 0 && (

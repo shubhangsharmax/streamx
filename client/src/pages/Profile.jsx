@@ -1,20 +1,38 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useProfiles } from "../context/ProfileContext";
 import { useToast } from "../context/ToastContext";
 import { PageLoader } from "../components/Loader";
 import { fieldErrors, getErrorMessage } from "../lib/api";
-import { AlertIcon, ClockIcon, HeartIcon, ShieldIcon, UserIcon } from "../components/Icons";
+import api from "../lib/api";
+import {
+  AlertIcon,
+  ClockIcon,
+  HeartIcon,
+  MoonIcon,
+  ShieldIcon,
+  SunIcon,
+  SystemThemeIcon,
+  UserIcon,
+} from "../components/Icons";
 import { Spinner } from "../components/Loader";
+import ProfileAvatar from "../components/ProfileAvatar";
+import { useTheme } from "../context/ThemeContext";
 
 export default function Profile() {
   const { user, refreshProfile, updateProfile, isAdmin } = useAuth();
+  const { profiles, activeProfile, loading: profilesLoading } = useProfiles();
+  const { mode, resolved, setMode } = useTheme();
   const toast = useToast();
+  const { hash } = useLocation();
   const [form, setForm] = useState({ name: "", profileImage: "" });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [errors, setErrors] = useState({});
+  const [sessions, setSessions] = useState([]);
+  const [sessionsLoading, setSessionsLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -31,6 +49,47 @@ export default function Profile() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Active sessions give the account owner a way to spot devices they do not
+  // recognise and to sign them out.
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/auth/sessions")
+      .then((response) => {
+        if (active) setSessions(response.data.data || []);
+      })
+      .catch(() => {
+        if (active) setSessions([]);
+      })
+      .finally(() => {
+        if (active) setSessionsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const revokeOthers = async () => {
+    try {
+      const { data } = await api.post("/auth/sessions/revoke-others");
+      toast.success(
+        data.data?.revoked ? `${data.data.revoked} other session(s) signed out` : "No other sessions were active"
+      );
+      const refreshed = await api.get("/auth/sessions");
+      setSessions(refreshed.data.data || []);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not sign out the other sessions"));
+    }
+  };
+
+  // Deep links such as /profile#appearance (used by the nav menu) should
+  // land on the relevant panel once the profile has rendered.
+  useEffect(() => {
+    if (loading || !hash) return;
+    const node = document.querySelector(hash);
+    if (node) node.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [loading, hash]);
 
   if (loading) return <PageLoader label="Loading your profile…" />;
 
@@ -138,6 +197,97 @@ export default function Profile() {
             </form>
           </div>
 
+          <div className="panel" id="profiles">
+            <div className="panel__head panel__head--row">
+              <div>
+                <h2>Viewer profile</h2>
+                <p>The profile that shapes the catalogue and the parental controls.</p>
+              </div>
+              <Link to="/profiles" className="button button--ghost button--sm">
+                Manage
+              </Link>
+            </div>
+
+            {profilesLoading ? (
+              <p className="field__hint">Loading profiles…</p>
+            ) : (
+              <div className="active-profile">
+                <ProfileAvatar profile={activeProfile} size="md" />
+                <div>
+                  <strong>{activeProfile?.name || "Primary"}</strong>
+                  <span>
+                    {activeProfile?.isKids ? "Kids · " : ""}
+                    {activeProfile?.maturityLimit === "all"
+                      ? "All content"
+                      : `Up to ${activeProfile?.maturityLimit}`}
+                    {activeProfile?.hasPin ? " · PIN protected" : ""}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            <p className="field__hint">
+              {profiles.length > 1
+                ? `You have ${profiles.length} profiles. Switch between them from the account menu.`
+                : "Add a profile for family members or a kids profile with its own limits."}
+            </p>
+          </div>
+
+          <div className="panel" id="appearance">
+            <div className="panel__head">
+              <h2>Appearance</h2>
+              <p>Choose how StreamX looks. Your choice is saved on this device.</p>
+            </div>
+
+            <fieldset className="theme-picker">
+              <legend className="sr-only">Colour theme</legend>
+              {[
+                {
+                  value: "night",
+                  label: "Night",
+                  description: "Midnight navy theatre mode",
+                  icon: <MoonIcon width={20} height={20} />,
+                },
+                {
+                  value: "day",
+                  label: "Day",
+                  description: "Bright, high-contrast reading mode",
+                  icon: <SunIcon width={20} height={20} />,
+                },
+                {
+                  value: "system",
+                  label: "System",
+                  description: "Follow your device setting",
+                  icon: <SystemThemeIcon width={20} height={20} />,
+                },
+              ].map((option) => (
+                <label
+                  key={option.value}
+                  className={`theme-option ${mode === option.value ? "is-active" : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="theme-mode"
+                    value={option.value}
+                    checked={mode === option.value}
+                    onChange={() => setMode(option.value)}
+                  />
+                  <span className="theme-option__icon">{option.icon}</span>
+                  <span className="theme-option__copy">
+                    <strong>{option.label}</strong>
+                    <small>{option.description}</small>
+                  </span>
+                  <span className="theme-option__check" aria-hidden="true" />
+                </label>
+              ))}
+            </fieldset>
+
+            <p className="field__hint">
+              Currently showing the <strong>{resolved === "day" ? "Day" : "Night"}</strong> theme
+              {mode === "system" ? " (from your device setting)" : ""}.
+            </p>
+          </div>
+
           <div className="panel">
             <div className="panel__head">
               <h2>Security</h2>
@@ -169,6 +319,40 @@ export default function Profile() {
             <Link to="/forgot-password" className="text-link">
               Change password via email reset
             </Link>
+          </div>
+
+          <div className="panel" id="sessions">
+            <div className="panel__head panel__head--row">
+              <div>
+                <h2>Active sessions</h2>
+                <p>Devices that are signed in to this account.</p>
+              </div>
+              {sessions.length > 1 && (
+                <button type="button" className="button button--ghost button--sm" onClick={revokeOthers}>
+                  Sign out other devices
+                </button>
+              )}
+            </div>
+
+            {sessionsLoading ? (
+              <p className="field__hint">Loading sessions…</p>
+            ) : sessions.length === 0 ? (
+              <p className="field__hint">No other device is signed in.</p>
+            ) : (
+              <ul className="session-list">
+                {sessions.map((session) => (
+                  <li key={session.id} className={session.current ? "is-current" : ""}>
+                    <div>
+                      <strong>{session.current ? "This device" : "Signed-in device"}</strong>
+                      <span>{session.userAgent}</span>
+                    </div>
+                    <small>
+                      {session.createdAt ? new Date(session.createdAt).toLocaleDateString() : "—"}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </section>
       </div>

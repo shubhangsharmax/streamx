@@ -1,0 +1,100 @@
+/* ============================================================
+   StreamX v2 — split from index.css (order preserved verbatim).
+   Do not reorder imports in index.css: cascade depends on it.
+   ============================================================ */
+
+/* ---------------- Banners ---------------- */
+.catalogue-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 30px 34px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(120deg, rgba(var(--accent-rgb), 0.12), transparent 60%),
+    var(--bg-elev);
+}
+
+.catalogue-banner h2 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.catalogue-banner p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.experience-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 30px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(700px 300px at 12% 0%, rgba(var(--accent-rgb), 0.22), transparent 60%),
+    linear-gradient(120deg, var(--banner-a), var(--banner-b));
+  padding: clamp(28px, 4vw, 52px);
+}
+
+.experience-banner__copy h2 {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 4.6vw, 66px);
+  text-transform: uppercase;
+  line-height: 0.9;
+  margin-bottom: 16px;
+}
+
+.experience-banner__copy p {
+  color: var(--muted);
+  max-width: 540px;
+  line-height: 1.7;
+}
+
+.experience-banner__stats {
+  display: flex;
+  gap: 34px;
+  margin-top: 26px;
+  flex-wrap: wrap;
+}
+
+.experience-banner__stats div {
+  display: flex;
+  flex-direction: column;
+}
+
+.experience-banner__stats strong {
+  font-family: var(--font-display);
+  font-size: 28px;
+  letter-spacing: 0.03em;
+}
+
+.experience-banner__stats span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted-2);
+}
+
+.experience-banner__art {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: clamp(90px, 13vw, 190px);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.16);
+  background: linear-gradient(160deg, rgba(var(--accent-rgb), 0.18), transparent 60%);
+  border-radius: var(--radius);
+}
+
+.highlight-card {
+  position: relative;
+  display: block;
+  border-radius: var(--radius);
+  overflow: hidden;
+}

@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import api from "../lib/api";
 import { useApi } from "../hooks/useApi";
 import { useAuth } from "../context/AuthContext";
+import { useProfiles } from "../context/ProfileContext";
 import { useToast } from "../context/ToastContext";
 import { PageLoader, ErrorState } from "../components/Loader";
 import VideoPlayer from "../components/VideoPlayer";
@@ -14,6 +15,7 @@ export default function Watch() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const { user, isAuthenticated, toggleWatchlist } = useAuth();
+  const { activeProfile } = useProfiles();
   const toast = useToast();
   const sessionId = useRef(newSessionId());
   const lastEventAt = useRef(0);
@@ -144,6 +146,7 @@ export default function Watch() {
           title={data.title}
           subtitles={data.subtitles || []}
           initialTime={resumeAt}
+          preferredQuality={activeProfile?.preferredQuality || "auto"}
           onProgress={handleProgress}
           onEvent={handleEvent}
         />
@@ -155,7 +158,7 @@ export default function Watch() {
             <p className="eyebrow">NOW PLAYING</p>
             <h1>{data.title}</h1>
             <p className="watch-page__submeta">
-              {formatDuration(data.duration)} · {data.qualities?.map((quality) => quality.label).join(" / ") || "Adaptive"} · HLS
+              {formatDuration(data.duration)} · {data.qualities?.map((quality) => quality.label).join(" / ") || "Adaptive"} · HLS · max 720p
             </p>
           </div>
           <div className="watch-page__actions">

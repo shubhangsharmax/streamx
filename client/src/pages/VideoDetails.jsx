@@ -4,6 +4,7 @@ import api, { getErrorMessage } from "../lib/api";
 import { useApi } from "../hooks/useApi";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import useWatchlistToggle from "../hooks/useWatchlistToggle";
 import { PageLoader, ErrorState } from "../components/Loader";
 import VideoCard from "../components/VideoCard";
 import { backdropFor, imageSrc, posterFor } from "../lib/media";
@@ -22,6 +23,7 @@ export default function VideoDetails() {
   const navigate = useNavigate();
   const { user, isAuthenticated, toggleWatchlist } = useAuth();
   const toast = useToast();
+  const toggleList = useWatchlistToggle();
   const [listBusy, setListBusy] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
@@ -199,6 +201,11 @@ export default function VideoDetails() {
                 {video.availableQualities.map((quality) => quality.label).join(" · ")}
               </span>
             )}
+            {video.subtitles?.length > 0 && (
+              <span>
+                Subtitles: {video.subtitles.map((subtitle) => subtitle.label || subtitle.lang).join(" · ")}
+              </span>
+            )}
             {video.processingStatus && video.processingStatus !== "ready" && (
               <span className="text-warn">Media processing: {video.processingStatus}</span>
             )}
@@ -216,7 +223,12 @@ export default function VideoDetails() {
           </div>
           <div className="video-grid video-grid--related">
             {related.map((item) => (
-              <VideoCard key={item._id} video={item} inList={(user?.watchlist || []).includes(item._id)} />
+              <VideoCard
+                key={item._id}
+                video={item}
+                inList={(user?.watchlist || []).includes(item._id)}
+                onToggleList={toggleList}
+              />
             ))}
           </div>
         </section>

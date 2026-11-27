@@ -15,7 +15,7 @@ import { buildPagination, escapeRegex } from "../utils/pagination.js";
 import { ffmpegStatus } from "../services/transcode.service.js";
 
 const ADMIN_LIST_FIELDS =
-  "title slug description genre releaseYear duration rating contentType thumbnailUrl posterUrl backdropUrl hlsMasterPlaylist availableQualities featured published duration views processingStatus processingProgress processingError storageProvider downloadable createdAt updatedAt";
+  "title slug description genre releaseYear duration rating contentType maturityRating cast tags thumbnailUrl posterUrl backdropUrl hlsMasterPlaylist availableQualities featured published views processingStatus processingProgress processingError storageProvider downloadable createdAt updatedAt";
 
 function parseBoolean(value, fallback = false) {
   if (typeof value === "boolean") return value;
@@ -359,6 +359,95 @@ export const uploadDiagnostics = asyncHandler(async (_req, res) => {
   });
 });
 
+/**
+ * Accounts overview for the admin console: who is watching, whether they are
+ * verified and which role they hold.
+ */
+export const listUsers = asyncHandler(async (req, res) => {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = Math.min(60, Math.max(1, Number(req.query.limit) || 20));
+  const filter = {};
+
+  if (req.query.search) {
+    const regex = new RegExp(escapeRegex(req.query.search), "i");
+    filter.$or = [{ name: regex }, { email: regex }];
+  }
+  if (req.query.role === "user" || req.query.role === "admin") filter.role = req.query.role;
+  if (req.query.verified === "true") filter.isEmailVerified = true;
+  if (req.query.verified === "false") filter.isEmailVerified = false;
+
+  const [users, total] = await Promise.all([
+    User.find(filter)
+      .select("name email role isEmailVerified profiles createdAt lastLoginAt")
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean(),
+    User.countDocuments(filter),
+  ]);
+
+  res.status(200).json({
+    success: true,
+    message: "Admin users fetched successfully",
+    count: users.length,
+    data: users.map((user) => ({
+      id: String(user._id),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      isEmailVerified: user.isEmailVerified,
+      profiles: (user.profiles || []).map((profile) => ({
+        id: String(profile._id),
+        name: profile.name,
+        isKids: Boolean(profile.isKids),
+        maturityLimit: profile.maturityLimit || "all",
+        hasPin: Boolean(profile.hasPin),
+      })),
+      createdAt: user.createdAt,
+      lastLoginAt: user.lastLoginAt,
+    })),
+    pagination: buildPagination({ page, limit, total }),
+  });
+});
+
+/**
+ * Updates an account's role or verification state. An administrator can never
+ * demote their own account, which keeps the console from locking everyone out.
+ */
+export const updateUser = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.params.id);
+  if (!user) throw ApiError.notFound("User not found", { code: "USER_NOT_FOUND" });
+
+  const role = req.body?.role;
+  if (role !== undefined) {
+    if (role !== "user" && role !== "admin") {
+      throw ApiError.badRequest("Role must be either user or admin");
+    }
+    if (String(user._id) === String(req.userId) && role !== "admin") {
+      throw ApiError.badRequest("You cannot remove your own administrator role");
+    }
+    user.role = role;
+  }
+
+  if (req.body?.isEmailVerified !== undefined) {
+    user.isEmailVerified = Boolean(req.body.isEmailVerified);
+  }
+
+  await user.save();
+
+  res.status(200).json({
+    success: true,
+    message: "User updated successfully",
+    data: {
+      id: String(user._id),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      isEmailVerified: user.isEmailVerified,
+    },
+  });
+});
+
 export default {
   getDashboard,
   listVideos,
@@ -369,4 +458,6 @@ export default {
   retranscodeVideo,
   getVideoAdmin,
   uploadDiagnostics,
+  listUsers,
+  updateUser,
 };
